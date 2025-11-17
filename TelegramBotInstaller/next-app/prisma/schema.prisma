@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Bot {
+  id          String        @id @default(cuid())
+  botId       String        @unique
+  botToken    String
+  ownerId     String
+  status      String        @default("active") // active, suspended
+  plan        String        @default("free") // free, premium
+  installLimit Int          @default(10)
+  quotaUsed   Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  activities  BotActivity[]
+
+  @@index([botId])
+  @@index([ownerId])
+}
+
+model BotActivity {
+  id        String   @id @default(cuid())
+  botId     String
+  userId    String
+  command   String
+  detail    String
+  createdAt DateTime @default(now())
+
+  bot Bot @relation(fields: [botId], references: [botId])
+
+  @@index([botId])
+  @@index([userId])
+  @@index([createdAt])
+}

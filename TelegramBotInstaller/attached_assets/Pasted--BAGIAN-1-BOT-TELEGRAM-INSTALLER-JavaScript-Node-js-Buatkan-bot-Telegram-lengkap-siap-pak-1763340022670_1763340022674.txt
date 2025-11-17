@@ -1,0 +1,465 @@
+🟦 BAGIAN 1 — BOT TELEGRAM INSTALLER (JavaScript / Node.js)
+
+Buatkan bot Telegram lengkap + siap pakai menggunakan JavaScript, dengan struktur professional dan modular.
+
+1. Core Teknologi
+
+Node.js (ES Modules)
+
+node-telegram-bot-api
+
+child_process
+
+fs, path
+
+axios (untuk verifikasi & cek panel)
+
+
+2. BOT harus memiliki fitur-fitur berikut:
+
+
+---
+
+🔥 A. Verifikasi BOT TOKEN + BOT ID + OWNER ID via Website Next.js
+
+Saat bot start, bot memanggil:
+
+POST https://domain-verifikasi.com/api/verify
+
+body:
+
+{ "bot_token": "...", "bot_id": "...", "owner_id": "..." }
+
+Jika status = valid, bot berjalan. Jika status = invalid, bot berhenti otomatis.
+
+Semua aktivitas bot dicatat via:
+
+POST /api/log_bot_activity
+
+
+---
+
+🔥 B. Sistem Kuota Install
+
+Owner punya kuota unlimited
+
+User biasa memakai kuota
+
+Simpan kuota di quota.json
+
+Command:
+
+/add_quota <user_id> <jumlah>
+
+/cek_quota
+
+
+
+
+---
+
+🔥 C. Menu Interaktif
+
+Command:
+
+/menu
+
+Tampilkan inline keyboard:
+
+Install Panel
+
+Install Wings
+
+Install Theme
+
+Install Windows
+
+Install WHM
+
+System Checker
+
+Monitoring
+
+Backup & Restore
+
+Auto Fix
+
+Auto Update
+
+Check Panel Status
+
+Tools (Password Generator, SSH Key Generator)
+
+
+
+---
+
+⚙ D. Fitur Install Lengkap
+
+Semua installer berada di folder:
+
+/scripts/
+
+dan dipanggil via child_process spawn.
+
+✔ Install Pterodactyl Panel (Panel + Wings)
+
+Command:
+
+/install_ptero
+
+✔ Install Wings Saja
+
+/install_wings
+
+✔ Install WHM/cPanel
+
+/install_whm
+
+✔ Install Windows OS
+
+/install_win10
+/install_win11
+/install_winserver
+
+✔ Install Tema Pterodactyl
+
+Command:
+
+/install_theme
+
+Fitur:
+
+Support Ubuntu 22.04 & 24.04
+
+Support Theme:
+
+Demon Theme
+
+Nitro Theme
+
+Enigma Theme
+
+Ruva Theme
+
+Custom Theme via ZIP URL
+
+
+Auto fix permission Laravel
+
+Auto clear cache
+
+
+
+---
+
+🌐 E. Cek Panel via Domain Website
+
+Command:
+
+/check_panel https://domainpanel.com
+
+Fitur pengecekan:
+
+Status HTTP (online/offline)
+
+SSL aktif/tidak
+
+Expired date SSL
+
+Response time
+
+Cek API Pterodactyl versi panel
+
+Cek database lokal (MySQL)
+
+Cek Wings
+
+
+Output:
+
+Panel: Online
+SSL: Valid (Let's Encrypt)
+Versi: 1.11.x
+Wings: Connected
+
+
+---
+
+🛠 F. Fitur Advanced
+
+✔ System Checker
+
+/check_system
+menampilkan:
+
+CPU
+
+RAM total/sisa
+
+Disk
+
+Load average
+
+OS Version
+
+Port conflict
+
+
+✔ Auto Fix
+
+/autofix
+
+Fix MySQL error
+
+Fix snap
+
+Fix package broken
+
+Fix permission panel
+
+Fix queue worker Laravel
+
+
+✔ Monitoring Realtime
+
+/monitor
+
+CPU usage
+
+RAM usage
+
+Disk usage
+
+uptime
+
+
+✔ Auto Backup Panel
+
+/backup_panel Backup:
+
+Files
+
+Database
+
+
+✔ Auto Restore Panel
+
+/restore_panel
+
+✔ Auto Update Pterodactyl
+
+/update_ptero
+
+✔ Tools Menu
+
+/tools
+
+Generate Password
+
+Generate SSH Key
+
+Generate Username
+
+
+
+---
+
+📁 G. Struktur File Bot
+
+bot/
+├── bot.js
+├── config.js
+├── quota.json
+├── logs/
+├── scripts/
+│   ├── install_ptero.sh
+│   ├── install_wings.sh
+│   ├── install_theme.sh
+│   ├── install_whm.sh
+│   ├── install_win10.sh
+│   ├── install_win11.sh
+│   ├── install_winserver.sh
+└── utils/
+    ├── systemChecker.js
+    ├── monitoring.js
+    ├── verifyBot.js
+    └── logger.js
+
+Semua script .sh harus lengkap dan bisa dijalankan (chmod +x).
+
+
+---
+
+🟩 BAGIAN 2 — WEBSITE VERIFIKASI BOT (Next.js 14)
+
+Buatkan website Next.js 14 App Router untuk memverifikasi bot dan mengatur dashboard-nya.
+
+1. Teknologi
+
+Next.js 14 (App Router)
+
+TailwindCSS
+
+Prisma ORM
+
+MySQL atau SQLite (pilihan via environment)
+
+JWT Authentication (HttpOnly Cookie)
+
+
+
+---
+
+2. Halaman Website
+
+✔ /login
+
+Login admin (email & password)
+
+Validasi
+
+Redirect ke dashboard
+
+
+✔ /dashboard
+
+List bot yang terdaftar
+
+Status aktif/suspend
+
+Total kuota terpakai
+
+Add/Delete/Edit bot
+
+
+✔ /bots/[id]
+
+Detail bot:
+
+bot id
+
+owner id
+
+bot token (masked)
+
+quota
+
+logs aktivitas
+
+
+
+---
+
+3. API ROUTES
+
+🔥 /api/verify (POST)
+
+Input:
+
+{ "bot_token": "...", "bot_id": "...", "owner_id": "..." }
+
+Output:
+
+{ "status": "valid", "plan": "premium", "install_limit": 999 }
+
+
+---
+
+🔥 /api/log_bot_activity (POST)
+
+Input:
+
+{
+  "bot_id": "123",
+  "user_id": "888",
+  "command": "/install_ptero",
+  "detail": "Success"
+}
+
+Tersimpan ke database via Prisma.
+
+
+---
+
+🔥 /api/check_panel
+
+Query:
+
+?domain=panel.com
+
+Output:
+
+http status
+
+ssl status
+
+ssl expired date
+
+response time
+
+versi panel (pterodactyl API)
+
+
+
+---
+
+📦 4. Struktur Next.js
+
+next-app/
+├── app/
+│   ├── login/page.jsx
+│   ├── dashboard/page.jsx
+│   ├── bots/[id]/page.jsx
+│   └── api/
+│       ├── verify/route.js
+│       ├── log_bot_activity/route.js
+│       └── check_panel/route.js
+├── prisma/
+│   └── schema.prisma
+├── lib/
+│   └── auth.js
+├── components/
+└── package.json
+
+
+---
+
+🧩 5. Output Akhir Yang Saya Inginkan
+
+🔥 1. Semua file lengkap BOT TELEGRAM
+
+🔥 2. Semua file lengkap WEBSITE NEXT.JS
+
+🔥 3. Semua script installer .sh
+
+🔥 4. Penjelasan cara deploy bot & website
+
+🔥 5. Penjelasan env yang harus dibuat
+
+Kodemu harus:
+
+rapi
+
+modular
+
+production-ready
+
+security-friendly
+
+bisa langsung dijalankan
+
+
+
+---
+
+Silakan hasilkan seluruh kode lengkap sesuai prompt ini.
+
+Selesaikan semuanya dalam 1 jawaban terstruktur dan mudah digunakan.
+
+-- END PROMPT --
+
+
+
+
+---
